@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}{{ job.title }} at {{ job.company.name }} | EliteHire{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.progress-bar[data-progress]').forEach(bar => {
+            const progress = bar.dataset.progress;
+            setTimeout(() => {
+                bar.style.width = progress + '%';
+            }, 100);
+        });
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container position-relative" style="z-index:2;">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0" style="opacity:0.7;">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}"
+                        class="text-white text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'companies:list' %}"
+                        class="text-white text-decoration-none">Companies</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'companies:detail' job.company.pk %}"
+                        class="text-white text-decoration-none">{{ job.company.name }}</a></li>
+                <li class="breadcrumb-item active text-white">{{ job.title }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex align-items-start gap-4">
+            <div class="company-logo" style="width:64px;height:64px;font-size:1.6rem; flex-shrink:0;">
+                {{ job.company.name|first|upper }}
+            </div>
+            <div>
+                <h1 class="mb-1" style="font-size:clamp(1.5rem,3vw,2.2rem);">{{ job.title }}</h1>
+                <div class="d-flex flex-wrap gap-3 align-items-center" style="opacity:0.75;">
+                    <span><i class="fas fa-building me-1"></i>{{ job.company.name }}</span>
+                    <span><i class="fas fa-map-marker-alt me-1"></i>{{ job.location }}</span>
+                    <span><i class="fas fa-clock me-1"></i>{{ job.required_experience }}+ yrs</span>
+                    <span><i class="fas fa-dollar-sign me-1"></i>{{ job.salary_range }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h4 class="fw-bold mb-4"><i class="fas fa-file-alt text-primary me-2"></i>Job Description</h4>
+                <p class="text-muted" style="line-height:1.9;">{{ job.description }}</p>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="fas fa-tools text-primary me-2"></i>Required Skills</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for skill in job.required_skills|split_comma %}
+                    <span class="skill-tag px-3 py-2" style="font-size:0.85rem;">{{ skill|cut:"," }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3"><i class="fas fa-clipboard-list text-primary me-2"></i>Job Requirements</h5>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3">
+                            <i class="fas fa-calendar text-primary fa-lg"></i>
+                            <div>
+                                <div class="small text-muted">Experience</div>
+                                <div class="fw-bold">{{ job.required_experience }}+ years</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3">
+                            <i class="fas fa-map-marker-alt text-danger fa-lg"></i>
+                            <div>
+                                <div class="small text-muted">Location</div>
+                                <div class="fw-bold">{{ job.location }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3">
+                            <i class="fas fa-dollar-sign text-success fa-lg"></i>
+                            <div>
+                                <div class="small text-muted">Salary Range</div>
+                                <div class="fw-bold">{{ job.salary_range }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3">
+                            <i class="fas fa-building text-info fa-lg"></i>
+                            <div>
+                                <div class="small text-muted">Industry</div>
+                                <div class="fw-bold">{{ job.company.industry }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Apply / Match Card -->
+            {% if user.is_authenticated %}
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 glass hover-lift"
+                style="border-left:5px solid var(--primary) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0"><i class="fas fa-magic text-primary me-2"></i>AI Match Score</h6>
+                    {% if match_score is not None %}
+                    <span
+                        class="match-badge {% if match_score >= 70 %}high{% elif match_score >= 40 %}medium{% else %}low{% endif %}"
+                        style="font-size:0.7rem;">
+                        {{ match_score|floatformat:0 }}%
+                    </span>
+                    {% endif %}
+                </div>
+
+                {% if match_score is not None %}
+                <div class="mb-4">
+                    <div class="progress" style="height:8px;">
+                        <div class="progress-bar shimmer bg-match-{% if match_score >= 70 %}high{% elif match_score >= 40 %}medium{% else %}low{% endif %}"
+                            role="progressbar" data-progress="{{ match_score|default:0 }}">
+                        </div>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">
+                        {% if match_score >= 70 %}
+                        ✨ <strong>Excellent match!</strong> Your skills and experience align perfectly with this role.
+                        {% elif match_score >= 40 %}
+                        👍 <strong>Good match.</strong> You have most of the required qualifications for this position.
+                        {% else %}
+                        ℹ️ <strong>Partial match.</strong> Consider updating your profile to highlight more relevant
+                        skills.
+                        {% endif %}
+                    </p>
+                </div>
+                {% else %}
+                <p class="text-muted small mb-3">Complete your profile to see your personalized AI match score for this
+                    role.</p>
+                {% endif %}
+
+                <div class="d-flex flex-column gap-2">
+                    <button class="btn btn-primary w-100 py-2">
+                        <i class="fas fa-paper-plane me-2"></i>Apply Now
+                    </button>
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary btn-sm w-100">
+                        <i class="fas fa-user-edit me-1"></i>Update Profile
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-center">
+                <i class="fas fa-user-plus fa-2x text-primary mb-3"></i>
+                <h6 class="fw-bold mb-2">Interested in this role?</h6>
+                <p class="text-muted small mb-3">Create an account to see your AI match score and get personalized
+                    recommendations.</p>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm w-100 mb-2">Create Free Account</a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-sm w-100">Sign In</a>
+            </div>
+            {% endif %}
+
+            <!-- Company Info -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h6 class="fw-bold mb-3">About the Company</h6>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="company-logo" style="width:48px;height:48px;font-size:1.2rem;">{{                         job.company.name|first|upper }}</div>
+                    <div>
+                        <div class="fw-semibold">{{ job.company.name }}</div>
+                        <div class="small text-muted">{{ job.company.industry }}</div>
+                    </div>
+                </div>
+                <p class="text-muted small">{{ job.company.description|truncatechars:150 }}</p>
+                <a href="{% url 'companies:detail' job.company.pk %}"
+                    class="btn btn-outline-secondary btn-sm w-100 mt-2">
+                    <i class="fas fa-external-link-alt me-1"></i>View Company
+                </a>
+            </div>
+
+            <!-- Related Jobs -->
+            {% if related_jobs %}
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="fw-bold mb-3">Other Roles at {{ job.company.name }}</h6>
+                <div class="d-flex flex-column gap-2">
+                    {% for rj in related_jobs %}
+                    <a href="{% url 'companies:job_detail' rj.pk %}" class="text-decoration-none">
+                        <div class="p-3 rounded-3 border" style="transition:all 0.2s;"
+                            onmouseover="this.style.borderColor='#4f46e5';this.style.background='#f8fafc';"
+                            onmouseout="this.style.borderColor='#e2e8f0';this.style.background='#fff';">
+                            <div class="fw-semibold small text-dark mb-1">{{ rj.title }}</div>
+                            <div class="text-muted" style="font-size:0.75rem;">{{ rj.location }} · {{ rj.salary_range }}
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}{{ company.name }} | EliteHire{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.job-card').forEach(card => {
+        card.addEventListener('click', () => {
+            window.location.href = card.dataset.url;
+        });
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container position-relative" style="z-index:2;">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb mb-0" style="opacity:0.7;">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}"
+                        class="text-white text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'companies:list' %}"
+                        class="text-white text-decoration-none">Companies</a></li>
+                <li class="breadcrumb-item active text-white">{{ company.name }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex align-items-center gap-4">
+            <div class="company-logo" style="width:72px;height:72px;font-size:2rem;">
+                {{ company.name|first|upper }}
+            </div>
+            <div>
+                <h1 class="mb-1">{{ company.name }}</h1>
+                <div class="d-flex flex-wrap gap-3 align-items-center" style="opacity:0.75;">
+                    <span><i class="fas fa-industry me-1"></i>{{ company.industry }}</span>
+                    <span><i class="fas fa-map-marker-alt me-1"></i>{{ company.location }}</span>
+                    <span><i class="fas fa-briefcase me-1"></i>{{ jobs.count }} open role{{ jobs.count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h4 class="fw-bold mb-3"><i class="fas fa-info-circle text-primary me-2"></i>About {{ company.name }}
+                </h4>
+                <p class="text-muted" style="line-height:1.8;">{{ company.description }}</p>
+            </div>
+
+            <div class="card border-0 shadow rounded-4 p-4 glass fade-up" style="transition-delay:0.1s;">
+                <h4 class="fw-bold mb-4"><i class="fas fa-list-ul text-primary me-2"></i>Open Positions ({{ jobs.count }})</h4>
+                <div class="d-flex flex-column gap-3">
+                    {% for job in jobs %}
+                    <div class="p-4 border rounded-4 glass hover-lift mb-3 job-card"
+                        style="transition:all 0.3s; cursor:pointer;" data-url="{% url 'companies:job_detail' job.pk %}">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+                                <div class="d-flex flex-wrap gap-2 text-muted small">
+                                    <span><i class="fas fa-map-marker-alt me-1"></i>{{ job.location }}</span>
+                                    <span><i class="fas fa-clock me-1"></i>{{ job.required_experience }}+ yrs exp</span>
+                                    <span><i class="fas fa-dollar-sign me-1"></i>{{ job.salary_range }}</span>
+                                </div>
+                            </div>
+                            <a href="{% url 'companies:job_detail' job.pk %}"
+                                class="btn btn-primary btn-sm px-3">View</a>
+                        </div>
+                        <!-- Skills -->
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for skill in job.required_skills|split_comma %}
+                            <span class="skill-tag">{{ skill|cut:"," }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted text-center py-3">No open positions at the moment.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-4">Company Overview</h5>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <span class="text-muted small">Industry</span>
+                        <span class="fw-semibold small">{{ company.industry }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <span class="text-muted small">Location</span>
+                        <span class="fw-semibold small">{{ company.location }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center py-2">
+                        <span class="text-muted small">Open Roles</span>
+                        <span class="fw-semibold small text-primary">{{ jobs.count }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {% if user.is_authenticated %}
+            <div class="card border-0 shadow rounded-4 p-4 text-center glass fade-up"
+                style="background:linear-gradient(135deg,#f0f4ff,#e8f5ff);">
+                <i class="fas fa-magic fa-2x text-primary mb-3"></i>
+                <h6 class="fw-bold mb-2">Check Your Match Score</h6>
+                <p class="text-muted small mb-3">See how well your profile matches the roles at {{ company.name }}</p>
+                <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary btn-sm w-100">View My Matches</a>
+            </div>
+            {% else %}
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <i class="fas fa-user-plus fa-2x text-primary mb-3"></i>
+                <h6 class="fw-bold mb-2">Ready to Apply?</h6>
+                <p class="text-muted small mb-3">Sign up to see your AI match score for roles at this company.</p>
+                <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-sm w-100 mb-2">Create Account</a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-sm w-100">Sign In</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

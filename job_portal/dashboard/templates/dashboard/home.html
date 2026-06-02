@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+
+{% block title %}Career Excellence | EliteHire — Premium Job Matching{% endblock %}
+
+{% block content %}
+
+<!-- ===== HERO SECTION ===== -->
+<section class="hero-section">
+    <div class="container position-relative" style="z-index:2;">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="hero-badge">
+                    <span class="dot"></span>
+                    Elite Talent Matching Engine
+                </div>
+                <h1 class="display-4 fw-bold mb-4" style="letter-spacing:-1px;">
+                    Elevate Your Career with <span class="text-primary">EliteHire AI</span>
+                </h1>
+                <p class="lead text-muted mb-5 pe-lg-4">
+                    Upload your resume and let our intelligent matching engine connect you with top companies that
+                    perfectly value your skills, experience, and ambitions.
+                </p>
+                <div class="d-flex flex-wrap gap-3 align-items-center">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary btn-lg px-5">
+                        <i class="fas fa-rocket me-2"></i>My Dashboard
+                    </a>
+                    <a href="{% url 'companies:list' %}" class="btn btn-outline-secondary btn-lg px-4">
+                        <i class="fas fa-building me-2"></i>Browse Companies
+                    </a>
+                    {% else %}
+                    <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-lg px-5">
+                        <i class="fas fa-rocket me-2"></i>Get Started Free
+                    </a>
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-lg px-4">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="mt-5 d-flex flex-wrap align-items-center gap-4">
+                    <div class="d-flex align-items-center gap-2 text-muted small">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>No CC required</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 text-muted small">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Resume auto-parsing</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 text-muted small">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Instant AI matches</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block text-center">
+                <div class="position-relative" style="padding: 20px;">
+                    <!-- Blue Decorative Bar with Icons -->
+                    <div class="position-absolute d-none d-xl-flex flex-column justify-content-between align-items-center py-4"
+                        style="right: 5px; top: 15%; bottom: 15%; width: 4px; background: rgba(99, 102, 241, 0.15); border-radius: 2px; z-index: 1;">
+                        <div class="floating"
+                            style="background: #fff; width:40px; height:40px; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center; margin-left: -1px; animation: blink 2s infinite;">
+                            <i class="fab fa-python text-primary"></i>
+                        </div>
+                        <div class="floating"
+                            style="background: #fff; width:40px; height:40px; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center; margin-left: -1px; animation: blink 2.5s infinite; animation-delay: 0.5s;">
+                            <i class="fab fa-react" style="color:#06b6d4;"></i>
+                        </div>
+                        <div class="floating"
+                            style="background: #fff; width:40px; height:40px; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center; margin-left: -1px; animation: blink 3s infinite; animation-delay: 1s;">
+                            <i class="fab fa-node-js text-success"></i>
+                        </div>
+                        <div class="floating"
+                            style="background: #fff; width:40px; height:40px; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:center; margin-left: -1px; animation: blink 2.2s infinite; animation-delay: 0.2s;">
+                            <i class="fab fa-aws" style="color:#f59e0b;"></i>
+                        </div>
+                    </div>
+
+                    {% load static %}
+                    <img src="{% static 'images/hero-illustration.png' %}" alt="AI Job Matching Illustration"
+                        class="img-fluid rounded-4 shadow-lg position-relative"
+                        style="max-height:420px; z-index: 2; width: auto; object-fit: contain;">
+
+                    <!-- Floating score card -->
+                    <div class="position-absolute bg-white rounded-4 shadow-lg p-3 d-flex align-items-center gap-3 floating"
+                        style="bottom:5%; left:0%; min-width:220px; z-index: 3; border: 1px solid rgba(99,102,241,0.1);">
+                        <div
+                            style="width:44px;height:44px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;box-shadow: 0 4px 10px rgba(99,102,241,0.2);">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="text-start">
+                            <div class="fw-bold small" style="color:#0f172a; font-family:'Outfit', sans-serif;">Elite
+                                Match Score</div>
+                            <div class="fw-bold" style="color:#6366f1;font-size:1.3rem;">98.5%</div>
+                        </div>
+                    </div>
+
+                    <!-- Floating badge -->
+                    <div class="position-absolute bg-white rounded-3 shadow-lg p-3 d-flex align-items-center gap-2 floating"
+                        style="top:5%; right:2%; z-index: 3; animation-delay: 1.5s;">
+                        <i class="fas fa-building" style="color:#06b6d4;"></i>
+                        <span class="small fw-semibold" style="color:#0f172a;">{{ stats.companies }} Companies</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .floating {
+        animation: floating 3s ease-in-out infinite;
+    }
+</style>
+
+<!-- ===== STATS SECTION ===== -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row g-4 justify-content-center text-center">
+            <div class="col-md-4 col-sm-6 fade-up">
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-crown"></i></div>
+                    <h2>{{ stats.total_jobs }}</h2>
+                    <p>Total Jobs Listed</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6 fade-up" style="transition-delay:0.15s;">
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-building"></i></div>
+                    <h2>{{ stats.companies }}</h2>
+                    <p>Partner Companies</p>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6 fade-up" style="transition-delay:0.3s;">
+                <div class="stat-item">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <h2>{{ stats.users }}</h2>
+                    <p>Active Job Seekers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="py-2 bg-white">
+    <div class="container py-2">
+        <div class="text-center mb-3 fade-up">
+            <span class="section-label">Simple Process</span>
+            <h2 class="section-title mt-2">3 Steps to Your Dream Job</h2>
+            <p class="text-muted mt-3 mx-auto" style="max-width:500px;">
+                Our AI-powered platform makes finding the right job effortless and fast.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 text-center fade-up">
+                <div class="feature-icon mx-auto mb-4" style="width:80px;height:80px;font-size:2rem;">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <div class="badge bg-primary rounded-circle mb-3" style="width:28px;height:28px;line-height:18px;">1
+                </div>
+                <h5 class="fw-bold">Create Your Profile</h5>
+                <p class="text-muted small">Register and set up your professional profile with your skills, experience,
+                    and location preferences.</p>
+            </div>
+            <div class="col-lg-4 text-center fade-up" style="transition-delay:0.15s;">
+                <div class="feature-icon mx-auto mb-4" style="width:80px;height:80px;font-size:2rem;">
+                    <i class="fas fa-file-upload"></i>
+                </div>
+                <div class="badge bg-primary rounded-circle mb-3" style="width:28px;height:28px;line-height:18px;">2
+                </div>
+                <h5 class="fw-bold">Upload Your Resume</h5>
+                <p class="text-muted small">Upload your PDF resume and our AI extracts skills, education, and experience
+                    automatically.</p>
+            </div>
+            <div class="col-lg-4 text-center fade-up" style="transition-delay:0.3s;">
+                <div class="feature-icon mx-auto mb-4" style="width:80px;height:80px;font-size:2rem;">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <div class="badge bg-primary rounded-circle mb-3" style="width:28px;height:28px;line-height:18px;">3
+                </div>
+                <h5 class="fw-bold">Get AI Matches</h5>
+                <p class="text-muted small">Receive personalized company recommendations ranked by your match score,
+                    updated in real-time.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURES SECTION ===== -->
+<section class="py-2" style="background:#f8fafc;">
+    <div class="container py-2">
+        <div class="text-center mb-3 fade-up">
+            <span class="section-label">Why Choose Us</span>
+            <h2 class="section-title mt-2">Next-Generation Job Search</h2>
+            <p class="text-muted mt-3 mx-auto" style="max-width:520px;">
+                Powered by cutting-edge technology to give you the most accurate and relevant career opportunities.
+            </p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 fade-up">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                    <h4>AI Skill Matching</h4>
+                    <p class="text-muted">Our algorithm calculates a relevance score based on skills, experience,
+                        location preference, and salary expectations to find your ideal role.</p>
+                    <a href="{% url 'accounts:signup' %}"
+                        class="text-primary text-decoration-none fw-semibold small">Try it now <i
+                            class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-4 fade-up" style="transition-delay:0.15s;">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-file-invoice"></i></div>
+                    <h4>Resume Parser</h4>
+                    <p class="text-muted">No more manual data entry. Upload your PDF resume and our NLP engine
+                        automatically extracts your skills, education, and work history.</p>
+                    <a href="{% url 'accounts:signup' %}"
+                        class="text-primary text-decoration-none fw-semibold small">Upload resume <i
+                            class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-4 fade-up" style="transition-delay:0.3s;">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h4>Smart Dashboard</h4>
+                    <p class="text-muted">Track your profile completion, view tailored recommendations, and monitor your
+                        match scores — all in one sleek, intuitive interface.</p>
+                    <a href="{% url 'accounts:signup' %}"
+                        class="text-primary text-decoration-none fw-semibold small">See dashboard <i
+                            class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-4 fade-up" style="transition-delay:0.1s;">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h4>Secure &amp; Private</h4>
+                    <p class="text-muted">Your data is encrypted and only shared with companies you choose. Full control
+                        over your profile visibility at all times.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 fade-up" style="transition-delay:0.25s;">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-globe"></i></div>
+                    <h4>Remote-Friendly</h4>
+                    <p class="text-muted">Specify your preferred location or opt for remote roles. Our matching engine
+                        factors in your location preference with every recommendation.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 fade-up" style="transition-delay:0.4s;">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-sync-alt"></i></div>
+                    <h4>Real-Time Updates</h4>
+                    <p class="text-muted">Job recommendations refresh instantly when you update your profile. New
+                        companies and roles appear as they are added by administrators.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== INDUSTRY SECTION ===== -->
+<section class="py-2 bg-white">
+    <div class="container py-2">
+        <div class="text-center mb-3 fade-up">
+            <span class="section-label">Industries</span>
+            <h2 class="section-title mt-2">Opportunities Across Every Sector</h2>
+        </div>
+        <div class="row g-3 justify-content-center fade-up">
+            <div class="col-auto">
+                <div class="industry-pill"
+                    onmouseover="this.style.background='#f0f4ff';this.style.borderColor='#4f46e5';"
+                    onmouseout="this.style.background='#fff';this.style.borderColor='#e2e8f0';">
+                    <i class="fas fa-laptop-code" style="color:#4f46e5;"></i> Technology
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="industry-pill"
+                    onmouseover="this.style.background='#f0fdf4';this.style.borderColor='#059669';"
+                    onmouseout="this.style.background='#fff';this.style.borderColor='#e2e8f0';">
+                    <i class="fas fa-chart-bar" style="color:#059669;"></i> Finance
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="industry-pill"
+                    onmouseover="this.style.background='#fff5f5';this.style.borderColor='#dc2626';"
+                    onmouseout="this.style.background='#fff';this.style.borderColor='#e2e8f0';">
+                    <i class="fas fa-heartbeat" style="color:#dc2626;"></i> Healthcare
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="industry-pill"
+                    onmouseover="this.style.background='#f0fdff';this.style.borderColor='#0891b2';"
+                    onmouseout="this.style.background='#fff';this.style.borderColor='#e2e8f0';">
+                    <i class="fas fa-shopping-cart" style="color:#0891b2;"></i> E-commerce
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="industry-pill"
+                    onmouseover="this.style.background='#fffbeb';this.style.borderColor='#d97706';"
+                    onmouseout="this.style.background='#fff';this.style.borderColor='#e2e8f0';">
+                    <i class="fas fa-graduation-cap" style="color:#d97706;"></i> Education
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="industry-pill"
+                    onmouseover="this.style.background='#faf5ff';this.style.borderColor='#7c3aed';"
+                    onmouseout="this.style.background='#fff';this.style.borderColor='#e2e8f0';">
+                    <i class="fas fa-shield-alt" style="color:#7c3aed;"></i> Cybersecurity
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="industry-pill"
+                    onmouseover="this.style.background='#eff6ff';this.style.borderColor='#2563eb';"
+                    onmouseout="this.style.background='#fff';this.style.borderColor='#e2e8f0';">
+                    <i class="fas fa-database" style="color:#2563eb;"></i> Data Science
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="industry-pill"
+                    onmouseover="this.style.background='#f0f9ff';this.style.borderColor='#0369a1';"
+                    onmouseout="this.style.background='#fff';this.style.borderColor='#e2e8f0';">
+                    <i class="fas fa-cloud" style="color:#0369a1;"></i> Cloud Computing
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CTA SECTION ===== -->
+<section class="py-4 px-3 px-md-0">
+    <div class="container py-3">
+        <div class="cta-section text-white text-center fade-up">
+            <div class="position-relative" style="z-index:2;">
+                <span class="badge mb-3 px-3 py-2" style="background:rgba(255,255,255,0.2);font-size:0.8rem;">
+                    🚀 Join 10,000+ Professionals
+                </span>
+                <h2 class="fw-bold display-5 mb-4">Ready to Accelerate Your Career?</h2>
+                <p class="mb-5 opacity-75 mx-auto" style="max-width:500px;font-size:1.05rem;">
+                    Join thousands of professionals finding great roles every day. Upload your resume and get matched in
+                    minutes.
+                </p>
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    <a href="{% url 'accounts:signup' %}" class="btn btn-light btn-lg px-5 fw-bold shadow">
+                        <i class="fas fa-user-plus me-2"></i>Create Free Account
+                    </a>
+                    <a href="{% url 'companies:list' %}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-building me-2"></i>Explore Companies
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Global fade-up observer active from base.html -->
+{% endblock %}

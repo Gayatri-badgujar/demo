@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}My Dashboard | EliteHire{% endblock %}
+
+{% block extra_css %}
+<style>
+    .progress-ring-wrap {
+        position: relative;
+        display: inline-block;
+        width: 80px;
+        height: 80px;
+    }
+
+    .progress-ring-wrap svg {
+        transform: rotate(-90deg);
+    }
+
+    .progress-ring-wrap .val {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1rem;
+        color: #4f46e5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+
+        <!-- ===== SIDEBAR ===== -->
+        <div class="col-lg-3">
+            <!-- Profile Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-3 text-center glass hover-lift">
+                <div class="mx-auto mb-3 progress-ring-wrap profile-avatar-glow">
+                    <svg width="80" height="80" viewBox="0 0 80 80">
+                        <circle cx="40" cy="40" r="34" fill="none" stroke="#e2e8f0" stroke-width="6" />
+                        <circle cx="40" cy="40" r="34" fill="none" stroke="url(#grad)" stroke-width="6"
+                            stroke-linecap="round" style="stroke-dasharray: 0 1000px;" id="ring" />
+                        <defs>
+                            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#4f46e5" />
+                                <stop offset="100%" style="stop-color:#06b6d4" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="val" style="font-size:0.85rem;">{{ profile.completion_percentage|floatformat:0 }}%</div>
+                </div>
+
+                <h5 class="fw-bold mb-1">{{ profile.full_name|default:user.username }}</h5>
+                <p class="text-muted small mb-1">{{ user.email }}</p>
+                {% if profile.preferred_location %}
+                <p class="text-muted small mb-3"><i class="fas fa-map-marker-alt me-1 text-primary"></i>{{
+                    profile.preferred_location }}</p>
+                {% endif %}
+
+                {% if profile.completion_percentage < 100 %} <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Profile Completion</span>
+                        <span class="fw-bold text-primary">{{ profile.completion_percentage }}%</span>
+                    </div>
+                    <div class="progress" style="height:6px;">
+                        <div class="progress-bar shimmer" data-progress="{{ profile.completion_percentage|default:0 }}">
+                        </div>
+                    </div>
+            </div>
+            {% endif %}
+
+            <a href="{% url 'accounts:profile' %}" class="btn btn-primary btn-sm w-100 mt-2">
+                <i class="fas fa-edit me-1"></i>Edit Profile
+            </a>
+        </div>
+
+        <!-- Navigation -->
+        <div class="list-group rounded-4 overflow-hidden shadow-sm">
+            <a href="{% url 'accounts:dashboard' %}"
+                class="list-group-item list-group-item-action active d-flex align-items-center gap-2">
+                <i class="fas fa-tachometer-alt"></i>Dashboard
+            </a>
+            <a href="{% url 'companies:list' %}"
+                class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                <i class="fas fa-building"></i>Browse Companies
+            </a>
+            <a href="{% url 'accounts:profile' %}"
+                class="list-group-item list-group-item-action d-flex align-items-center gap-2">
+                <i class="fas fa-user-edit"></i>My Profile
+            </a>
+        </div>
+
+        <!-- Profile tips (if incomplete) -->
+        {% if profile.completion_percentage < 80 %} <div class="card border-0 shadow-sm rounded-4 p-3 mt-3"
+            style="background:linear-gradient(135deg,#f0f4ff,#e8f5ff);">
+            <p class="small fw-bold mb-2 text-primary"><i class="fas fa-lightbulb me-1"></i>Tips to Improve</p>
+            <ul class="list-unstyled small text-muted mb-0">
+                {% if not profile.skills %}<li class="mb-1">✦ Add your skills</li>{% endif %}
+                {% if not profile.education %}<li class="mb-1">✦ Add education</li>{% endif %}
+                {% if not profile.resume %}<li class="mb-1">✦ Upload your resume</li>{% endif %}
+                {% if not profile.preferred_location %}<li class="mb-1">✦ Set location preference</li>{% endif %}
+            </ul>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div class="col-lg-9">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Welcome back, {{ profile.full_name|default:user.username }}! 👋</h3>
+            <p class="text-muted mb-0 small">Here's your personalized AI job recommendation feed.</p>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-4">
+            <div class="dash-stat-card text-center hover-lift glass">
+                <div class="dash-stat-icon mx-auto" style="background:rgba(79,70,229,0.08);color:#4f46e5;">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <h3 class="fw-bold text-primary mb-1">{{ recommendations|length }}</h3>
+                <p class="text-muted small mb-0">AI Matches Found</p>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="dash-stat-card text-center hover-lift glass">
+                <div class="dash-stat-icon mx-auto" style="background:rgba(6,182,212,0.08);color:#0891b2;">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3 class="fw-bold mb-1" style="color:#0891b2;">{{ profile.completion_percentage|floatformat:0 }}%</h3>
+                <p class="text-muted small mb-0">Profile Complete</p>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="dash-stat-card text-center hover-lift glass">
+                <div class="dash-stat-icon mx-auto" style="background:rgba(16,185,129,0.08);color:#059669;">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h3 class="fw-bold text-success mb-1">
+                    {% if recommendations %}
+                    {{ recommendations.0.score|floatformat:0 }}%
+                    {% else %}
+                    —
+                    {% endif %}
+                </h3>
+                <p class="text-muted small mb-0">Top Match Score</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills Summary -->
+    {% if profile.skills %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="fas fa-tools text-primary me-2"></i>Your Skills</h5>
+        <div class="d-flex flex-wrap gap-2">
+            {% for skill in profile.skills|split_comma %}
+            <span class="skill-tag">{{ skill|cut:"," }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- AI Recommendations -->
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold mb-0">
+                <i class="fas fa-brain text-primary me-2"></i>AI Job Recommendations
+            </h5>
+            <span class="badge bg-primary rounded-pill">{{ recommendations|length }} match{{
+                recommendations|length|pluralize:"es" }}</span>
+        </div>
+
+        <div class="row g-3">
+            {% for rec in recommendations %}
+            <div class="col-md-6 fade-up">
+                <div class="company-card h-100 hover-lift glass" style="padding:20px;">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="company-logo" style="width:42px;height:42px;font-size:1rem;">
+                                {{ rec.job.company.name|first|upper }}
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0 small text-truncate" style="max-width:140px;">{{ rec.job.title
+                                    }}</h6>
+                                <div class="text-muted" style="font-size:0.75rem;">{{ rec.job.company.name }}</div>
+                            </div>
+                        </div>
+                        <!-- Match Badge -->
+                        <div class="text-end">
+                            {% if rec.score >= 70 %}
+                            <span class="match-badge high"><i class="fas fa-bolt me-1"></i>{{ rec.score|floatformat:0
+                                }}%</span>
+                            {% elif rec.score >= 40 %}
+                            <span class="match-badge medium"><i class="fas fa-check-circle me-1"></i>{{
+                                rec.score|floatformat:0 }}%</span>
+                            {% else %}
+                            <span class="match-badge low"><i class="fas fa-info-circle me-1"></i>{{
+                                rec.score|floatformat:0 }}%</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Match Score Bar -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted" style="font-size:0.65rem;">Match Score</span>
+                            <span
+                                class="fw-bold text-match-{% if rec.score >= 70 %}high{% elif rec.score >= 40 %}medium{% else %}low{% endif %}"
+                                style="font-size:0.65rem;">{{ rec.score|floatformat:0 }}%</span>
+                        </div>
+                        <div class="progress" style="height:6px;">
+                            <div class="progress-bar {% if rec.score >= 85 %}shimmer{% endif %} bg-match-{% if rec.score >= 70 %}high{% elif rec.score >= 40 %}medium{% else %}low{% endif %}"
+                                data-progress="{{ rec.score|default:0 }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 text-muted mb-3" style="font-size:0.75rem;">
+                        <span><i class="fas fa-map-marker-alt me-1 text-primary"></i>{{ rec.job.location }}</span>
+                        <span><i class="fas fa-briefcase me-1 text-primary"></i>{{ rec.job.required_experience }}+
+                            yrs</span>
+                        <span><i class="fas fa-dollar-sign me-1 text-primary"></i>{{ rec.job.salary_range }}</span>
+                    </div>
+
+                    <!-- Skills -->
+                    <div class="d-flex flex-wrap gap-1 mb-4" style="min-height: 48px;">
+                        {% for skill in rec.job.required_skills|split_comma:"4" %}
+                        <span class="skill-tag" style="font-size:0.65rem;padding:2px 8px;">{{ skill|cut:"," }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <a href="{% url 'companies:job_detail' rec.job.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                        View Details <i class="fas fa-arrow-right ms-1" style="font-size:0.7rem;"></i>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <div
+                        style="width:100px;height:100px;background:linear-gradient(135deg,rgba(79,70,229,0.1),rgba(6,182,212,0.1));border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;">
+                        <i class="fas fa-robot fa-2x" style="color:#4f46e5;opacity:0.5;"></i>
+                    </div>
+                    <h5 class="text-muted mb-2">No matches yet</h5>
+                    <p class="text-muted small mb-4">Complete your profile with skills, experience, and location to
+                        activate AI matching.</p>
+                    <a href="{% url 'accounts:profile' %}" class="btn btn-primary px-5">
+                        <i class="fas fa-user-edit me-2"></i>Complete My Profile
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animate circular progress ring
+    document.addEventListener('DOMContentLoaded', () => {
+        const ring = document.getElementById('ring');
+        if (ring) {
+            const pct = parseInt("{{ profile.completion_percentage|default:0 }}") || 0;
+            const circumference = 2 * Math.PI * 34; // r=34
+            const offset = circumference - (pct / 100) * circumference;
+            ring.style.strokeDasharray = `${circumference}`;
+            ring.style.strokeDashoffset = `${circumference}`;
+            ring.style.transition = 'stroke-dashoffset 1.2s ease';
+            setTimeout(() => { ring.style.strokeDashoffset = offset; }, 200);
+        }
+    });
+
+    // Animate straight progress bars
+    document.querySelectorAll('.progress-bar[data-progress]').forEach(bar => {
+        const progress = bar.dataset.progress;
+        setTimeout(() => {
+            bar.style.width = progress + '%';
+        }, 300);
+    });
+</script>
+{% endblock %}
